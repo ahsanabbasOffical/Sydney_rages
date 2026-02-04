@@ -1,0 +1,418 @@
+<!-- templates/core/home.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sydney Rages - Sustainable Second-Hand Fashion{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Slideshow -->
+<section class="hero-section">
+    <div class="hero-slideshow">
+        <div class="hero-slide active">
+            <img src="{% static 'images/header/WhatsApp Image 2026-02-02 at 6.31.04 PM.jpeg' %}" alt="Slide 1">
+        </div>
+        <div class="hero-slide">
+            <img src="{% static 'images/header/WhatsApp Image 2026-02-02 at 6.31.06 PM.jpeg' %}" alt="Slide 2">
+        </div>
+        <div class="hero-slide">
+            <img src="{% static 'images/header/WhatsApp Image 2026-02-02 at 6.31.10 PM.jpeg' %}" alt="Slide 3">
+        </div>
+        <div class="hero-slide">
+            <img src="{% static 'images/header/WhatsApp Image 2026-02-02 at 6.31.21 PM.jpeg' %}" alt="Slide 4">
+        </div>
+    </div>
+    
+    <div class="hero-content">
+        <h1 class="display-4 fw-bold mb-4">Sustainable Style, Pre-Loved with Love</h1>
+        <p class="lead mb-4">Discover premium second-hand clothing that's good for you and the planet. Each piece tells a story.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag me-2"></i>Shop Now
+            </a>
+            <a href="#about" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-leaf me-2"></i>Learn More
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-dots">
+        <span class="hero-dot active" data-slide="0"></span>
+        <span class="hero-dot" data-slide="1"></span>
+        <span class="hero-dot" data-slide="2"></span>
+        <span class="hero-dot" data-slide="3"></span>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-recycle"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Sustainable Fashion</h4>
+                    <p class="text-muted">Reduce waste by choosing pre-loved clothing. Every purchase helps the environment.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Quality Checked</h4>
+                    <p class="text-muted">Each item is carefully inspected for quality and condition before listing.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Free Shipping</h4>
+                    <p class="text-muted">Enjoy free shipping on all orders over $50 within Sydney metropolitan area.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="text-center mb-3">Shop by Category</h2>
+                <p class="text-center text-muted mb-0">Browse our curated collections</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for category in categories|slice:":4" %}
+            <div class="col-md-3 col-sm-6">
+                <a href="{% url 'product_list' %}?category={{ category.slug }}" class="text-decoration-none">
+                    <div class="category-card">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="{{ category.name }}">
+                        {% endif %}
+                        <div class="overlay">
+                            <h5 class="mb-0">{{ category.name }}</h5>
+                            <small>{{ category.product_count }} items</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">Featured Products</h2>
+                    <p class="text-muted mb-0">Carefully selected items just for you</p>
+                </div>
+                <a href="{% url 'product_list' %}" class="btn btn-outline-primary">
+                    View All <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <div class="position-relative">
+                        <img src="{{ product.primary_image }}" class="card-img-top" alt="{{ product.name }}">
+                        <span class="condition-badge badge bg-{% if product.condition == 'new' %}success{% elif product.condition == 'like_new' %}info{% else %}warning{% endif %}">
+                            {{ product.get_condition_display }}
+                        </span>
+                        <span class="gender-badge badge bg-secondary">
+                            {{ product.get_gender_display }}
+                        </span>
+                        {% if product.discount_percentage > 0 %}
+                        <span class="position-absolute top-0 end-0 m-2 badge bg-danger">
+                            -{{ product.discount_percentage }}%
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small">{{ product.category.name }}</p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="product-price">${{ product.price }}</span>
+                                    {% if product.original_price %}
+                                    <span class="product-original-price">${{ product.original_price }}</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-box me-1"></i>{{ product.quantity }} left
+                                </small>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                                <button class="btn btn-primary add-to-cart-btn" data-product-id="{{ product.id }}">
+                                    <i class="fas fa-shopping-cart me-1"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-tshirt"></i>
+                    <h4 class="mt-3">No Featured Products Yet</h4>
+                    <p>Check back soon for our featured collection!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">New Arrivals</h2>
+                    <p class="text-muted mb-0">Freshly added to our collection</p>
+                </div>
+                <a href="{% url 'product_list' %}?sort=newest" class="btn btn-outline-primary">
+                    See New Items <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for product in new_arrivals %}
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <div class="position-relative">
+                        <img src="{{ product.primary_image }}" class="card-img-top" alt="{{ product.name }}">
+                        <span class="badge new position-absolute top-0 start-0 m-2">NEW</span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small">{{ product.category.name }} • {{ product.get_size_display }}</p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="product-price">${{ product.price }}</span>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ product.created_at|timesince }} ago
+                                </small>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline-primary btn-sm">
+                                    Quick View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-box-open"></i>
+                    <h4 class="mt-3">No New Arrivals</h4>
+                    <p>New items coming soon!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                     alt="About Sydney Rages" class="img-fluid rounded-lg">
+            </div>
+            <div class="col-lg-6">
+                <h2 class="mb-4">Our Story</h2>
+                <p class="lead mb-4">
+                    At Sydney Rages, we believe that sustainable fashion doesn't mean compromising on style. 
+                    Every piece in our collection has been carefully selected for its quality, condition, and timeless appeal.
+                </p>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-leaf text-primary me-3 mt-1"></i>
+                            <div>
+                                <h5>Sustainable Choice</h5>
+                                <p class="text-muted mb-0">Reduce fashion waste by choosing pre-loved items.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-star text-primary me-3 mt-1"></i>
+                            <div>
+                                <h5>Quality Assured</h5>
+                                <p class="text-muted mb-0">Every item inspected and graded for condition.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-tags text-primary me-3 mt-1"></i>
+                            <div>
+                                <h5>Affordable Luxury</h5>
+                                <p class="text-muted mb-0">Designer brands at a fraction of the price.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-heart text-primary me-3 mt-1"></i>
+                            <div>
+                                <h5>Community Focus</h5>
+                                <p class="text-muted mb-0">Supporting local fashion communities in Sydney.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h2 class="mb-3">What Our Customers Say</h2>
+                <p class="text-muted">Real stories from our happy community</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-quote-left text-primary fs-1 me-3"></i>
+                            <div>
+                                <h5 class="mb-0">Emma L.</h5>
+                                <small class="text-muted">Sydney</small>
+                            </div>
+                        </div>
+                        <p class="card-text">
+                            "Found the perfect vintage denim jacket! The condition was exactly as described and shipping was super fast."
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-quote-left text-primary fs-1 me-3"></i>
+                            <div>
+                                <h5 class="mb-0">Michael T.</h5>
+                                <small class="text-muted">Bondi</small>
+                            </div>
+                        </div>
+                        <p class="card-text">
+                            "As someone passionate about sustainability, Sydney Rages is my go-to for quality second-hand clothing."
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-quote-left text-primary fs-1 me-3"></i>
+                            <div>
+                                <h5 class="mb-0">Sophia R.</h5>
+                                <small class="text-muted">Newtown</small>
+                            </div>
+                        </div>
+                        <p class="card-text">
+                            "The quality check process gives me confidence in every purchase. I've never been disappointed!"
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="mb-3">Stay in the Loop</h2>
+                <p class="text-muted mb-4">
+                    Subscribe to our newsletter for new arrivals, exclusive deals, and sustainable fashion tips.
+                </p>
+                <form class="row g-3 justify-content-center">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <input type="email" class="form-control form-control-lg" placeholder="Enter your email">
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                Subscribe
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <small class="text-muted mt-3 d-block">
+                    We respect your privacy. Unsubscribe at any time.
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Hero Slideshow
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.hero-dot');
+    const totalSlides = slides.length;
+
+    function showSlide(n) {
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+        
+        slides[n].classList.add('active');
+        dots[n].classList.add('active');
+    }
+
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        showSlide(currentSlide);
+    }
+
+    // Auto-advance slideshow every 5 seconds
+    setInterval(nextSlide, 5000);
+
+    // Dot click handlers
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            currentSlide = index;
+            showSlide(currentSlide);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,667 @@
+<!-- templates/core/product_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Sydney Rages{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Product Detail Styles */
+    .product-gallery {
+        position: relative;
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+        background: white;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .main-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: var(--border-radius-lg);
+    }
+    
+    .thumbnail-container {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        overflow-x: auto;
+        padding: 10px 0;
+    }
+    
+    .thumbnail {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: var(--border-radius-sm);
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color 0.3s;
+    }
+    
+    .thumbnail:hover,
+    .thumbnail.active {
+        border-color: var(--primary-color);
+    }
+    
+    .product-info {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 2rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .product-meta {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .product-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--gray-color);
+    }
+    
+    .product-meta-item i {
+        color: var(--primary-color);
+    }
+    
+    .price-section {
+        background: var(--light-color);
+        border-radius: var(--border-radius-md);
+        padding: 1.5rem;
+        margin: 2rem 0;
+    }
+    
+    .current-price {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+    
+    .original-price {
+        font-size: 1.2rem;
+        text-decoration: line-through;
+        color: var(--gray-color);
+        margin-left: 1rem;
+    }
+    
+    .discount-badge {
+        background: var(--danger-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        margin-left: 1rem;
+    }
+    
+    .stock-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 1rem 0;
+        padding: 0.75rem;
+        border-radius: var(--border-radius-md);
+        background: var(--light-color);
+    }
+    
+    .stock-info.in-stock {
+        background: #E8F5E9;
+        color: var(--success-color);
+    }
+    
+    .stock-info.low-stock {
+        background: #FFF3E0;
+        color: var(--warning-color);
+    }
+    
+    .stock-info.out-of-stock {
+        background: #FFEBEE;
+        color: var(--danger-color);
+    }
+    
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+    
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+        border: 2px solid var(--light-color);
+        background: white;
+        border-radius: var(--border-radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .quantity-btn:hover {
+        border-color: var(--primary-color);
+        background: var(--light-color);
+    }
+    
+    .quantity-input {
+        width: 60px;
+        text-align: center;
+        padding: 0.5rem;
+        border: 2px solid var(--light-color);
+        border-radius: var(--border-radius-sm);
+        font-weight: 600;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+    
+    .action-buttons .btn {
+        flex: 1;
+        padding: 0.75rem;
+    }
+    
+    .product-tabs {
+        margin-top: 3rem;
+    }
+    
+    .product-tabs .nav-link {
+        color: var(--gray-color);
+        font-weight: 500;
+        padding: 1rem 1.5rem;
+        border: none;
+        border-bottom: 3px solid transparent;
+    }
+    
+    .product-tabs .nav-link.active {
+        color: var(--primary-color);
+        background: none;
+        border-bottom: 3px solid var(--primary-color);
+    }
+    
+    .tab-content {
+        padding: 2rem;
+        background: white;
+        border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .specifications {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .spec-item {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--light-color);
+    }
+    
+    .spec-label {
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+    
+    .spec-value {
+        color: var(--gray-color);
+    }
+    
+    .related-products {
+        margin-top: 4rem;
+    }
+    
+    @media (max-width: 768px) {
+        .main-image {
+            height: 300px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .specifications {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Shop</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Product Gallery -->
+        <div class="col-lg-6">
+            <div class="product-gallery">
+                <img id="mainImage" src="{{ product.primary_image }}" alt="{{ product.name }}" class="main-image">
+                
+                {% if product.images.count > 1 %}
+                <div class="thumbnail-container">
+                    {% for image in product.images.all %}
+                    <img src="{{ image.image.url }}" 
+                         alt="{{ product.name }} - Image {{ forloop.counter }}"
+                         class="thumbnail {% if forloop.first %}active{% endif %}"
+                         data-image="{{ image.image.url }}">
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Product Badges -->
+                <div class="position-absolute top-0 start-0 p-3">
+                    <span class="badge bg-{% if product.condition == 'new' %}success{% elif product.condition == 'like_new' %}info{% else %}warning{% endif %}">
+                        {{ product.get_condition_display }}
+                    </span>
+                </div>
+                
+                {% if product.discount_percentage > 0 %}
+                <div class="position-absolute top-0 end-0 p-3">
+                    <span class="badge bg-danger fs-6">
+                        -{{ product.discount_percentage }}% OFF
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Product Info -->
+        <div class="col-lg-6">
+            <div class="product-info">
+                <div class="product-meta">
+                    <span class="product-meta-item">
+                        <i class="fas fa-tag"></i>
+                        {{ product.category.name }}
+                    </span>
+                    <span class="product-meta-item">
+                        <i class="fas fa-user"></i>
+                        {{ product.get_gender_display }}
+                    </span>
+                    <span class="product-meta-item">
+                        <i class="fas fa-ruler-vertical"></i>
+                        Size: {{ product.get_size_display }}
+                    </span>
+                </div>
+                
+                <h1 class="h2 mb-3">{{ product.name }}</h1>
+                <p class="text-muted mb-4">{{ product.brand|default:"No brand specified" }}</p>
+                
+                <div class="price-section">
+                    <div class="d-flex align-items-center">
+                        <span class="current-price">${{ product.price }}</span>
+                        {% if product.original_price %}
+                        <span class="original-price">${{ product.original_price }}</span>
+                        {% if product.discount_percentage > 0 %}
+                        <span class="discount-badge">Save {{ product.discount_percentage }}%</span>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    <small class="text-muted">Tax included. Shipping calculated at checkout.</small>
+                </div>
+                
+                <!-- Stock Status -->
+                <div class="stock-info {% if product.quantity > 5 %}in-stock{% elif product.quantity > 0 %}low-stock{% else %}out-of-stock{% endif %}">
+                    <i class="fas fa-{% if product.quantity > 5 %}check-circle{% elif product.quantity > 0 %}exclamation-circle{% else %}times-circle{% endif %}"></i>
+                    <span>
+                        {% if product.quantity > 5 %}
+                        <strong>In Stock</strong> - {{ product.quantity }} items available
+                        {% elif product.quantity > 0 %}
+                        <strong>Low Stock</strong> - Only {{ product.quantity }} left!
+                        {% else %}
+                        <strong>Out of Stock</strong> - Check back soon
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <!-- SKU -->
+                <div class="mb-4">
+                    <small class="text-muted">SKU: {{ product.sku }}</small>
+                </div>
+                
+                {% if product.is_in_stock %}
+                <!-- Quantity Selector -->
+                <div class="quantity-selector">
+                    <label for="quantity" class="form-label mb-0">Quantity:</label>
+                    <div class="d-flex align-items-center">
+                        <button class="quantity-btn" id="decreaseQty">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" 
+                               id="quantity" 
+                               name="quantity" 
+                               value="1" 
+                               min="1" 
+                               max="{{ product.quantity }}"
+                               class="quantity-input">
+                        <button class="quantity-btn" id="increaseQty">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">Max: {{ product.quantity }}</small>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary btn-lg add-to-cart-btn" data-product-id="{{ product.id }}">
+                        <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                    </button>
+                    <button class="btn btn-outline-primary btn-lg" id="buyNowBtn">
+                        <i class="fas fa-bolt me-2"></i>Buy Now
+                    </button>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    This product is currently out of stock. Check back soon!
+                </div>
+                {% endif %}
+                
+                <!-- Additional Info -->
+                <div class="mt-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-shipping-fast text-primary me-2 mt-1"></i>
+                                <div>
+                                    <h6 class="mb-1">Free Shipping</h6>
+                                    <small class="text-muted">On orders over $50 in Sydney</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-undo text-primary me-2 mt-1"></i>
+                                <div>
+                                    <h6 class="mb-1">Easy Returns</h6>
+                                    <small class="text-muted">30-day return policy</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-shield-alt text-primary me-2 mt-1"></i>
+                                <div>
+                                    <h6 class="mb-1">Quality Checked</h6>
+                                    <small class="text-muted">All items inspected</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-leaf text-primary me-2 mt-1"></i>
+                                <div>
+                                    <h6 class="mb-1">Sustainable</h6>
+                                    <small class="text-muted">Pre-loved fashion</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product Tabs -->
+    <div class="product-tabs">
+        <ul class="nav nav-tabs" id="productTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button">
+                    Description
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button">
+                    Specifications
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="shipping-tab" data-bs-toggle="tab" data-bs-target="#shipping" type="button">
+                    Shipping & Returns
+                </button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="productTabsContent">
+            <!-- Description Tab -->
+            <div class="tab-pane fade show active" id="description" role="tabpanel">
+                <h4 class="mb-4">Product Description</h4>
+                <div class="row">
+                    <div class="col-lg-8">
+                        <p class="mb-4">{{ product.description }}</p>
+                        
+                        <h5 class="mt-4 mb-3">Condition Details</h5>
+                        <div class="alert alert-{% if product.condition == 'new' %}success{% elif product.condition == 'like_new' %}info{% else %}warning{% endif %}">
+                            <i class="fas fa-{% if product.condition == 'new' %}check-circle{% elif product.condition == 'like_new' %}info-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+                            <strong>{{ product.get_condition_display }} Condition:</strong>
+                            {% if product.condition == 'new' %}
+                            Brand new with tags. Never worn.
+                            {% elif product.condition == 'like_new' %}
+                            Looks and feels brand new. Minimal signs of wear.
+                            {% elif product.condition == 'good' %}
+                            Gently used with minor signs of wear.
+                            {% elif product.condition == 'fair' %}
+                            Visible signs of wear but still functional.
+                            {% else %}
+                            Well-loved with noticeable wear.
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Condition Guide</h5>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2"><span class="badge bg-success me-2">New</span> Never worn</li>
+                                    <li class="mb-2"><span class="badge bg-info me-2">Like New</span> Minimal wear</li>
+                                    <li class="mb-2"><span class="badge bg-warning me-2">Good</span> Gently used</li>
+                                    <li class="mb-2"><span class="badge bg-secondary me-2">Fair</span> Visible wear</li>
+                                    <li><span class="badge bg-dark me-2">Poor</span> Well-loved</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Specifications Tab -->
+            <div class="tab-pane fade" id="specs" role="tabpanel">
+                <h4 class="mb-4">Product Specifications</h4>
+                <div class="specifications">
+                    <div class="spec-item">
+                        <div class="spec-label">Category</div>
+                        <div class="spec-value">{{ product.category.name }}</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Brand</div>
+                        <div class="spec-value">{{ product.brand|default:"Not specified" }}</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Size</div>
+                        <div class="spec-value">{{ product.get_size_display }}</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Gender</div>
+                        <div class="spec-value">{{ product.get_gender_display }}</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Condition</div>
+                        <div class="spec-value">{{ product.get_condition_display }}</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">SKU</div>
+                        <div class="spec-value">{{ product.sku }}</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Availability</div>
+                        <div class="spec-value">{{ product.quantity }} in stock</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Added On</div>
+                        <div class="spec-value">{{ product.created_at|date:"F d, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shipping Tab -->
+            <div class="tab-pane fade" id="shipping" role="tabpanel">
+                <h4 class="mb-4">Shipping & Returns</h4>
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <h5>Shipping Information</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-shipping-fast text-primary me-2"></i>Free shipping on orders over $50</li>
+                            <li class="mb-2"><i class="fas fa-truck text-primary me-2"></i>Standard shipping: 3-5 business days</li>
+                            <li class="mb-2"><i class="fas fa-rocket text-primary me-2"></i>Express shipping available</li>
+                            <li><i class="fas fa-map-marker-alt text-primary me-2"></i>Sydney metro area delivery</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <h5>Return Policy</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-undo text-primary me-2"></i>30-day return period</li>
+                            <li class="mb-2"><i class="fas fa-tag text-primary me-2"></i>Items must be in original condition</li>
+                            <li class="mb-2"><i class="fas fa-box text-primary me-2"></i>Free returns for faulty items</li>
+                            <li><i class="fas fa-credit-card text-primary me-2"></i>Refund to original payment method</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Due to the nature of pre-loved clothing, some items may have minor imperfections that are noted in the description.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="related-products">
+        <h3 class="mb-4">You Might Also Like</h3>
+        <div class="row g-4">
+            {% for product in related_products %}
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none">
+                        <img src="{{ product.primary_image }}" class="card-img-top" alt="{{ product.name }}">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-dark mb-2" style="font-size: 1rem;">
+                                {{ product.name|truncatechars:50 }}
+                            </h5>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="product-price">${{ product.price }}</span>
+                                    <small class="text-muted">
+                                        {{ product.get_size_display }}
+                                    </small>
+                                </div>
+                                {% if product.is_in_stock %}
+                                <button class="btn btn-sm btn-primary w-100 add-to-cart-btn" 
+                                        data-product-id="{{ product.id }}">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                                {% else %}
+                                <button class="btn btn-sm btn-outline-secondary w-100" disabled>
+                                    Out of Stock
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Image Gallery
+    document.addEventListener('DOMContentLoaded', function() {
+        const mainImage = document.getElementById('mainImage');
+        const thumbnails = document.querySelectorAll('.thumbnail');
+        
+        thumbnails.forEach(thumb => {
+            thumb.addEventListener('click', function() {
+                // Update main image
+                mainImage.src = this.dataset.image;
+                
+                // Update active thumbnail
+                thumbnails.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Quantity Selector
+        const quantityInput = document.getElementById('quantity');
+        const decreaseBtn = document.getElementById('decreaseQty');
+        const increaseBtn = document.getElementById('increaseQty');
+        
+        if (decreaseBtn && increaseBtn) {
+            decreaseBtn.addEventListener('click', function() {
+                let current = parseInt(quantityInput.value);
+                if (current > 1) {
+                    quantityInput.value = current - 1;
+                }
+            });
+            
+            increaseBtn.addEventListener('click', function() {
+                let current = parseInt(quantityInput.value);
+                let max = parseInt(quantityInput.max);
+                if (current < max) {
+                    quantityInput.value = current + 1;
+                }
+            });
+            
+            quantityInput.addEventListener('change', function() {
+                let value = parseInt(this.value);
+                let max = parseInt(this.max);
+                let min = parseInt(this.min);
+                
+                if (value < min) this.value = min;
+                if (value > max) this.value = max;
+            });
+        }
+        
+        // Buy Now Button
+        const buyNowBtn = document.getElementById('buyNowBtn');
+        if (buyNowBtn) {
+            buyNowBtn.addEventListener('click', function() {
+                const productId = document.querySelector('.add-to-cart-btn').dataset.productId;
+                const quantity = document.getElementById('quantity').value;
+                
+                // Add to cart and redirect to checkout
+                $.ajax({
+                    url: '/cart/add/' + productId + '/',
+                    method: 'GET',
+                    data: { quantity: quantity },
+                    success: function(response) {
+                        if (response.success) {
+                            window.location.href = '{% url "checkout" %}';
+                        }
+                    },
+                    error: function() {
+                        showToast('Error', 'Failed to add item to cart', 'error');
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

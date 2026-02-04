@@ -1,0 +1,626 @@
+<!-- templates/core/product_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Shop - Sydney Rages{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Filter sidebar */
+    .filter-sidebar {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        position: sticky;
+        top: 20px;
+    }
+    
+    .filter-header {
+        border-bottom: 2px solid var(--light-color);
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-section {
+        margin-bottom: 2rem;
+    }
+    
+    .filter-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--dark-color);
+    }
+    
+    .filter-option {
+        margin-bottom: 0.5rem;
+    }
+    
+    .filter-option label {
+        cursor: pointer;
+        color: var(--gray-color);
+        transition: color 0.3s;
+    }
+    
+    .filter-option label:hover {
+        color: var(--primary-color);
+    }
+    
+    .filter-option input:checked + label {
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+    
+    /* Price range */
+    .price-range {
+        padding: 0 0.5rem;
+    }
+    
+    .price-inputs {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .price-input {
+        flex: 1;
+    }
+    
+    .price-input input {
+        width: 100%;
+    }
+    
+    /* Sort dropdown */
+    .sort-dropdown .dropdown-toggle {
+        background: white;
+        border: 2px solid var(--light-color);
+        color: var(--dark-color);
+        width: 100%;
+        text-align: left;
+        padding: 0.75rem 1rem;
+    }
+    
+    /* Active filters */
+    .active-filters {
+        background: var(--light-color);
+        border-radius: var(--border-radius-md);
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .active-filter-tag {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .clear-filters {
+        color: var(--danger-color);
+        text-decoration: none;
+        font-size: 0.875rem;
+    }
+    
+    /* Product grid */
+    .product-grid-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .products-found {
+        color: var(--gray-color);
+    }
+    
+    /* Empty state */
+    .empty-search {
+        text-align: center;
+        padding: 4rem 0;
+    }
+    
+    .empty-search-icon {
+        font-size: 4rem;
+        color: var(--light-color);
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="filter-sidebar">
+                <div class="filter-header">
+                    <h4 class="mb-0">Filters</h4>
+                    <small class="text-muted">Refine your search</small>
+                </div>
+                
+                <form method="get" id="filterForm">
+                    <!-- Search -->
+                    <div class="filter-section">
+                        <h6 class="filter-title">Search</h6>
+                        <div class="input-group">
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="search" 
+                                   placeholder="Search products..."
+                                   value="{{ search_query|default:'' }}">
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Categories -->
+                    <div class="filter-section">
+                        <h6 class="filter-title">Categories</h6>
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="cat_all" 
+                                   name="category" 
+                                   value=""
+                                   {% if not current_category %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="cat_all" class="ms-2">All Categories</label>
+                        </div>
+                        {% for category in categories %}
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="cat_{{ category.slug }}" 
+                                   name="category" 
+                                   value="{{ category.slug }}"
+                                   {% if current_category == category.slug %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="cat_{{ category.slug }}" class="ms-2">
+                                {{ category.name }}
+                                <span class="badge bg-light text-dark float-end">{{ category.product_count }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Price Range -->
+                    <div class="filter-section">
+                        <h6 class="filter-title">Price Range</h6>
+                        <div class="price-range">
+                            <input type="range" 
+                                   class="form-range" 
+                                   min="0" 
+                                   max="500" 
+                                   step="10"
+                                   name="max_price"
+                                   value="{{ max_price|default:'500' }}"
+                                   onchange="updatePriceValue(this.value)">
+                            <div class="d-flex justify-content-between">
+                                <small>$0</small>
+                                <small id="priceValue">${{ max_price|default:'500' }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gender -->
+                    <div class="filter-section">
+                        <h6 class="filter-title">Gender</h6>
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="gender_all" 
+                                   name="gender" 
+                                   value=""
+                                   {% if not gender %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="gender_all" class="ms-2">All Genders</label>
+                        </div>
+                        {% for code, name in product.GENDER_CHOICES %}
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="gender_{{ code }}" 
+                                   name="gender" 
+                                   value="{{ code }}"
+                                   {% if gender == code %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="gender_{{ code }}" class="ms-2">{{ name }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Size -->
+                    <div class="filter-section">
+                        <h6 class="filter-title">Size</h6>
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="size_all" 
+                                   name="size" 
+                                   value=""
+                                   {% if not size %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="size_all" class="ms-2">All Sizes</label>
+                        </div>
+                        {% for code, name in product.SIZE_CHOICES %}
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="size_{{ code }}" 
+                                   name="size" 
+                                   value="{{ code }}"
+                                   {% if size == code %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="size_{{ code }}" class="ms-2">{{ name }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Condition -->
+                    <div class="filter-section">
+                        <h6 class="filter-title">Condition</h6>
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="cond_all" 
+                                   name="condition" 
+                                   value=""
+                                   {% if not condition %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="cond_all" class="ms-2">All Conditions</label>
+                        </div>
+                        {% for code, name in product.CONDITION_CHOICES %}
+                        <div class="filter-option">
+                            <input type="radio" 
+                                   id="cond_{{ code }}" 
+                                   name="condition" 
+                                   value="{{ code }}"
+                                   {% if condition == code %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label for="cond_{{ code }}" class="ms-2">{{ name }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Sort -->
+                    <div class="filter-section">
+                        <h6 class="filter-title">Sort By</h6>
+                        <div class="sort-dropdown">
+                            <select class="form-select" name="sort" onchange="this.form.submit()">
+                                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                                <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name: A to Z</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter me-2"></i>Apply Filters
+                        </button>
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+                            Clear All
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Product Grid -->
+        <div class="col-lg-9 col-md-8">
+            <!-- Active Filters -->
+            {% if current_category or gender or size or condition %}
+            <div class="active-filters">
+                <div class="d-flex flex-wrap align-items-center">
+                    <strong class="me-3">Active Filters:</strong>
+                    {% if current_category %}
+                    <span class="active-filter-tag">
+                        {% for category in categories %}
+                            {% if category.slug == current_category %}
+                                {{ category.name }}
+                            {% endif %}
+                        {% endfor %}
+                        <a href="?{{ request.GET.urlencode|cut:'category='|cut:'&'|cut:current_category }}" class="text-white">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    
+                    {% if gender %}
+                    <span class="active-filter-tag">
+                        {{ product.get_gender_display }}
+                        <a href="?{{ request.GET.urlencode|cut:'gender='|cut:'&'|cut:gender }}" class="text-white">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    
+                    {% if size %}
+                    <span class="active-filter-tag">
+                        {{ product.get_size_display }}
+                        <a href="?{{ request.GET.urlencode|cut:'size='|cut:'&'|cut:size }}" class="text-white">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    
+                    {% if condition %}
+                    <span class="active-filter-tag">
+                        {{ product.get_condition_display }}
+                        <a href="?{{ request.GET.urlencode|cut:'condition='|cut:'&'|cut:condition }}" class="text-white">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    
+                    <a href="{% url 'product_list' %}" class="clear-filters ms-auto">
+                        Clear all filters
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Product Grid Header -->
+            <div class="product-grid-header">
+                <div>
+                    <h2 class="mb-0">Shop All</h2>
+                    <p class="products-found mb-0">{{ products.paginator.count }} products found</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-secondary active">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products -->
+            {% if products %}
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="card h-100 product-card">
+                        <a href="{% url 'product_detail' product.slug %}" class="text-decoration-none">
+                            <div class="position-relative">
+                                <img src="{{ product.primary_image }}" 
+                                     class="card-img-top" 
+                                     alt="{{ product.name }}"
+                                     loading="lazy">
+                                
+                                <!-- Badges -->
+                                <div class="position-absolute top-0 start-0 p-2">
+                                    <span class="badge {% if product.condition == 'new' %}bg-success{% elif product.condition == 'like_new' %}bg-info{% else %}bg-warning{% endif %}">
+                                        {{ product.get_condition_display }}
+                                    </span>
+                                </div>
+                                
+                                <div class="position-absolute top-0 end-0 p-2">
+                                    <span class="badge bg-secondary">
+                                        {{ product.get_gender_display|slice:":1" }}
+                                    </span>
+                                </div>
+                                
+                                {% if product.discount_percentage > 0 %}
+                                <div class="position-absolute bottom-0 end-0 p-2">
+                                    <span class="badge bg-danger">
+                                        -{{ product.discount_percentage }}%
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="card-body d-flex flex-column">
+                                <div class="mb-2">
+                                    <small class="text-muted">{{ product.category.name }}</small>
+                                </div>
+                                
+                                <h5 class="card-title text-dark mb-2" style="font-size: 1rem;">
+                                    {{ product.name|truncatechars:50 }}
+                                </h5>
+                                
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="product-price">${{ product.price }}</span>
+                                            {% if product.original_price %}
+                                            <span class="product-original-price">${{ product.original_price }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-ruler-vertical me-1"></i>{{ product.get_size_display }}
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {% if product.quantity > 5 %}
+                                            <span class="text-success">
+                                                <i class="fas fa-check-circle"></i> In Stock
+                                            </span>
+                                            {% elif product.quantity > 0 %}
+                                            <span class="text-warning">
+                                                <i class="fas fa-exclamation-circle"></i> Only {{ product.quantity }} left
+                                            </span>
+                                            {% else %}
+                                            <span class="text-danger">
+                                                <i class="fas fa-times-circle"></i> Out of Stock
+                                            </span>
+                                            {% endif %}
+                                        </small>
+                                        
+                                        {% if product.is_in_stock %}
+                                        <button class="btn btn-sm btn-primary add-to-cart-btn" 
+                                                data-product-id="{{ product.id }}"
+                                                onclick="event.preventDefault();">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                        {% else %}
+                                        <button class="btn btn-sm btn-outline-secondary" disabled>
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in products.paginator.page_range %}
+                        {% if products.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-search">
+                <div class="empty-search-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3 class="mt-3">No products found</h3>
+                <p class="text-muted mb-4">
+                    {% if search_query %}
+                    No results for "{{ search_query }}". Try different keywords or filters.
+                    {% else %}
+                    No products match your filters. Try adjusting your criteria.
+                    {% endif %}
+                </p>
+                <a href="{% url 'product_list' %}" class="btn btn-primary">
+                    <i class="fas fa-undo me-2"></i>Clear Search
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updatePriceValue(value) {
+        document.getElementById('priceValue').textContent = '$' + value;
+    }
+    
+    // Initialize price display
+    document.addEventListener('DOMContentLoaded', function() {
+        const priceInput = document.querySelector('input[name="max_price"]');
+        if (priceInput) {
+            updatePriceValue(priceInput.value);
+        }
+    });
+    
+    // Quick add to cart
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.add-to-cart-btn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const button = e.target.closest('.add-to-cart-btn');
+            const productId = button.dataset.productId;
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+            
+            $.ajax({
+                url: '/cart/add/' + productId + '/',
+                method: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        // Update cart count
+                        updateCartCount();
+                        
+                        // Show success message
+                        button.innerHTML = '<i class="fas fa-check"></i>';
+                        setTimeout(() => {
+                            button.innerHTML = '<i class="fas fa-plus"></i>';
+                            button.disabled = false;
+                        }, 1000);
+                        
+                        // Show toast notification
+                        showToast('Success', response.message, 'success');
+                    }
+                },
+                error: function() {
+                    button.innerHTML = '<i class="fas fa-times"></i>';
+                    button.disabled = false;
+                    showToast('Error', 'Failed to add to cart', 'error');
+                }
+            });
+        }
+    });
+    
+    function showToast(title, message, type) {
+        // Create toast element
+        const toastId = 'toast-' + Date.now();
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <strong>${title}:</strong> ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+        
+        // Add to container
+        if (!$('#toastContainer').length) {
+            $('body').append('<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>');
+        }
+        
+        $('#toastContainer').append(toastHtml);
+        
+        // Show toast
+        const toastEl = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastEl, {
+            autohide: true,
+            delay: 3000
+        });
+        toast.show();
+        
+        // Remove after hide
+        toastEl.addEventListener('hidden.bs.toast', function () {
+            this.remove();
+        });
+    }
+</script>
+{% endblock %}

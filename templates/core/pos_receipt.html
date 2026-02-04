@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="receipt-container">
+    <div class="receipt-header">
+        <h1>Receipt</h1>
+        <p class="receipt-subtitle">Point of Sale System</p>
+    </div>
+    
+    <div class="receipt-content">
+        <!-- Receipt Header Info -->
+        <div class="receipt-section header-section">
+            <div class="receipt-title">
+                <h2>SYDNEY RAGES</h2>
+                <p>POS Receipt</p>
+            </div>
+        </div>
+        
+        <!-- Order Info -->
+        <div class="receipt-section order-info">
+            <div class="info-row">
+                <span class="label">Order Number:</span>
+                <span class="value">#{{ order.order_number }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Date:</span>
+                <span class="value">{{ order.created_at|date:"M d, Y" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Time:</span>
+                <span class="value">{{ order.created_at|date:"H:i:s" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Payment Method:</span>
+                <span class="value">{{ order.get_payment_method_display }}</span>
+            </div>
+        </div>
+        
+        <!-- Items -->
+        <div class="receipt-section items-section">
+            <table class="receipt-table">
+                <thead>
+                    <tr>
+                        <th class="item-name">Item</th>
+                        <th class="item-qty">Qty</th>
+                        <th class="item-price">Price</th>
+                        <th class="item-total">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td class="item-name">
+                            <strong>{{ item.product_name }}</strong>
+                            <br>
+                            <small>SKU: {{ item.product_sku }}</small>
+                        </td>
+                        <td class="item-qty">{{ item.quantity }}</td>
+                        <td class="item-price">PKR {{ item.price|floatformat:2 }}</td>
+                        <td class="item-total">PKR {{ item.total|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Divider -->
+        <div class="receipt-divider"></div>
+        
+        <!-- Totals -->
+        <div class="receipt-section totals-section">
+                <div class="total-row">
+                <span>Subtotal:</span>
+                <span>PKR {{ order.subtotal|floatformat:2 }}</span>
+            </div>
+            <div class="total-row">
+                <span>Tax (10%):</span>
+                <span>PKR {{ order.tax|floatformat:2 }}</span>
+            </div>
+            <div class="total-row">
+                <span>Shipping:</span>
+                <span>PKR {{ order.shipping_fee|floatformat:2 }}</span>
+            </div>
+            <div class="total-row grand-total">
+                <span>TOTAL:</span>
+                <span>PKR {{ order.total|floatformat:2 }}</span>
+            </div>
+        </div>
+        
+        <!-- Divider -->
+        <div class="receipt-divider"></div>
+        
+        <!-- Footer -->
+        <div class="receipt-section footer-section">
+            <p class="thank-you">Thank You For Your Purchase!</p>
+            <p class="receipt-footer">
+                Please keep this receipt for your records.<br>
+                For returns, please present this receipt within 30 days.
+            </p>
+            <p class="receipt-footer smaller">
+                Order Status: <strong>{{ order.get_status_display }}</strong><br>
+                Payment Status: <strong>{% if order.payment_status %}Paid{% else %}Pending{% endif %}</strong>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Print and Action Buttons -->
+    <div class="receipt-actions">
+        <button class="btn btn-primary" onclick="window.print()">
+            <i class="fas fa-print"></i> Print Receipt
+        </button>
+        <a href="{% url 'pos' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to POS
+        </a>
+    </div>
+</div>
+
+<style>
+    .receipt-container {
+        max-width: 600px;
+        margin: 20px auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .receipt-header {
+        background-color: #f8f9fa;
+        padding: 20px;
+        text-align: center;
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    .receipt-header h1 {
+        margin: 0;
+        color: #333;
+    }
+    
+    .receipt-subtitle {
+        margin: 5px 0 0 0;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .receipt-content {
+        padding: 30px;
+        font-family: 'Courier New', monospace;
+        background: white;
+    }
+    
+    .receipt-section {
+        margin-bottom: 20px;
+    }
+    
+    .header-section {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .receipt-title {
+        text-align: center;
+    }
+    
+    .receipt-title h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+    
+    .receipt-title p {
+        margin: 5px 0 0 0;
+        font-size: 12px;
+        color: #666;
+    }
+    
+    .order-info {
+        font-size: 13px;
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+    }
+    
+    .info-row .label {
+        font-weight: 600;
+    }
+    
+    .receipt-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        margin: 10px 0;
+    }
+    
+    .receipt-table th {
+        text-align: left;
+        padding: 10px 5px;
+        border-bottom: 2px solid #333;
+        font-weight: bold;
+    }
+    
+    .receipt-table td {
+        padding: 8px 5px;
+        border-bottom: 1px dotted #999;
+    }
+    
+    .receipt-table tbody tr:last-child td {
+        border-bottom: 2px solid #333;
+    }
+    
+    .item-name {
+        text-align: left;
+        width: 50%;
+    }
+    
+    .item-qty {
+        text-align: center;
+        width: 10%;
+    }
+    
+    .item-price {
+        text-align: right;
+        width: 20%;
+    }
+    
+    .item-total {
+        text-align: right;
+        font-weight: bold;
+        width: 20%;
+    }
+    
+    .receipt-divider {
+        border-top: 2px solid #333;
+        margin: 15px 0;
+    }
+    
+    .totals-section {
+        font-size: 13px;
+    }
+    
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+    }
+    
+    .total-row.grand-total {
+        font-size: 16px;
+        font-weight: bold;
+        padding: 12px 0;
+        margin-top: 10px;
+        border-top: 2px solid #333;
+    }
+    
+    .footer-section {
+        text-align: center;
+        font-size: 12px;
+    }
+    
+    .thank-you {
+        font-size: 14px;
+        font-weight: bold;
+        margin: 0 0 10px 0;
+    }
+    
+    .receipt-footer {
+        margin: 8px 0;
+        color: #666;
+        line-height: 1.5;
+    }
+    
+    .receipt-footer.smaller {
+        font-size: 11px;
+        color: #999;
+    }
+    
+    .receipt-actions {
+        padding: 20px 30px 30px 30px;
+        background-color: #f8f9fa;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+    
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+        font-size: 14px;
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+    
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+    
+    /* Print Styles */
+    @media print {
+        body {
+            background: white;
+        }
+        
+        .receipt-container {
+            max-width: 80mm;
+            margin: 0 auto;
+            box-shadow: none;
+            border-radius: 0;
+        }
+        
+        .receipt-actions {
+            display: none;
+        }
+        
+        .receipt-header {
+            background: white;
+            border: none;
+        }
+        
+        .order-info {
+            background-color: white;
+            border: none;
+        }
+        
+        .receipt-content {
+            padding: 20px;
+        }
+        
+        /* Ensure good print quality */
+        * {
+            color: black;
+            background: white;
+            box-shadow: none;
+        }
+    }
+</style>
+{% endblock %}

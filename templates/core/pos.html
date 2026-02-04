@@ -1,0 +1,624 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="pos-container">
+    <!-- POS Header -->
+    <div class="pos-header">
+        <div class="header-left">
+            <h1>Point of Sale System</h1>
+            <div class="session-info">
+                <span class="session-badge">Session #{{ pos_session.id }}</span>
+                <span class="session-time">Started: {{ pos_session.started_at|date:"H:i" }}</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <form method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" name="close_session" class="btn btn-danger" onclick="return confirm('Close POS session?')">
+                    <i class="fas fa-sign-out-alt"></i> Close Session
+                </button>
+            </form>
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+    
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="pos-main">
+        <!-- Left Side - Add Products -->
+        <div class="pos-add-products">
+            <div class="section-card">
+                <h2>Add Products</h2>
+                
+                <form method="POST" class="pos-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="id_sku">Search by SKU:</label>
+                        {{ form.sku }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_quantity">Quantity:</label>
+                        {{ form.quantity }}
+                    </div>
+                    
+                    <button type="submit" name="add_product" class="btn btn-primary btn-block">
+                        <i class="fas fa-plus"></i> Add to Cart
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Tips Section -->
+            <div class="section-card tips-card">
+                <h3>Quick Tips</h3>
+                <ul>
+                    <li>Enter product SKU to quickly find items</li>
+                    <li>Use quantity field to add multiple items</li>
+                    <li>Update quantities directly in the cart</li>
+                    <li>Review totals before completing sale</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Right Side - Cart -->
+        <div class="pos-cart">
+            <div class="section-card cart-card">
+                <h2>Shopping Cart</h2>
+                
+                {% if cart.items.all %}
+                <div class="cart-items">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart.items.all %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.product.name }}</strong>
+                                    <br>
+                                    <small style="color: #999;">{{ item.product.sku }}</small>
+                                </td>
+                                <td>PKR {{ item.product.price|floatformat:2 }}</td>
+                                <td>
+                                    <form method="POST" class="qty-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="qty-input" onchange="this.form.submit()">
+                                        <input type="hidden" name="update_item" value="1">
+                                    </form>
+                                </td>
+                                <td class="item-total">PKR {{ item.total_price|floatformat:2 }}</td>
+                                <td>
+                                    <form method="POST" style="display: inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                        <button type="submit" name="remove_item" class="btn-small btn-remove">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Cart Summary -->
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Items:</span>
+                        <strong>{{ cart.total_items }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <strong>PKR {{ cart.subtotal|floatformat:2 }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax:</span>
+                        <strong>PKR {{ cart.tax|floatformat:2 }}</strong>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <strong>PKR {{ cart.total|floatformat:2 }}</strong>
+                    </div>
+                </div>
+                
+                <!-- Complete Sale Button -->
+                <form method="POST" class="complete-sale-form">
+                    {% csrf_token %}
+                    <button type="submit" name="complete_sale" class="btn btn-success btn-block btn-lg" onclick="return confirm('Complete this sale?')">
+                        <i class="fas fa-cash-register"></i> Complete Sale
+                    </button>
+                </form>
+                
+                <!-- View Payment Info -->
+                <div class="payment-info">
+                    <p>
+                        <strong>Payment Method:</strong> Cash<br>
+                        <strong>Tax Rate:</strong> 10%<br>
+                        <strong>Total Items:</strong> {{ cart.total_items }}
+                    </p>
+                </div>
+                
+                {% else %}
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Cart is empty</p>
+                    <small>Add products using the SKU search on the left</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Session Statistics (bottom) -->
+    <div class="pos-stats">
+        <div class="stat-item">
+            <div class="stat-label">Total Sales</div>
+            <div class="stat-value">PKR {{ pos_session.total_sales|floatformat:2 }}</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Orders Completed</div>
+            <div class="stat-value">{{ pos_session.orders_completed }}</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Session Duration</div>
+            <div class="stat-value">
+                {% with duration=pos_session.get_session_duration %}
+                    {{ duration|default:"Active" }}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .pos-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        background-color: #f5f5f5;
+    }
+    
+    .pos-header {
+        background: white;
+        border-bottom: 2px solid #e0e0e0;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .header-left {
+        flex: 1;
+    }
+    
+    .pos-header h1 {
+        margin: 0;
+        font-size: 24px;
+    }
+    
+    .session-info {
+        margin-top: 5px;
+        display: flex;
+        gap: 15px;
+        font-size: 12px;
+    }
+    
+    .session-badge {
+        background-color: #007bff;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+    
+    .session-time {
+        color: #666;
+    }
+    
+    .header-right {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .pos-main {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 20px;
+        padding: 20px;
+        flex: 1;
+        overflow: hidden;
+    }
+    
+    .pos-add-products,
+    .pos-cart {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .section-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .section-card h2 {
+        margin: 0 0 20px 0;
+        font-size: 18px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+    }
+    
+    .section-card h3 {
+        margin: 0 0 15px 0;
+        font-size: 16px;
+    }
+    
+    .pos-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    .form-group input {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+    
+    .tips-card {
+        flex-shrink: 0;
+    }
+    
+    .tips-card ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .tips-card li {
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 13px;
+        color: #666;
+    }
+    
+    .tips-card li:last-child {
+        border-bottom: none;
+    }
+    
+    .tips-card li:before {
+        content: "✓ ";
+        color: #28a745;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+    
+    .cart-card {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    
+    .cart-items {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 20px;
+    }
+    
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    
+    .cart-table th {
+        background-color: #f8f9fa;
+        padding: 10px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    .cart-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .cart-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .item-total {
+        font-weight: 600;
+    }
+    
+    .qty-form {
+        display: inline;
+    }
+    
+    .qty-input {
+        width: 50px;
+        padding: 4px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        text-align: center;
+    }
+    
+    .btn-remove {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-remove:hover {
+        background-color: #c82333;
+    }
+    
+    .cart-summary {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 14px;
+    }
+    
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+    
+    .summary-row.total {
+        background-color: #e9ecef;
+        padding: 12px;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: bold;
+        margin-top: 8px;
+    }
+    
+    .complete-sale-form {
+        margin-bottom: 15px;
+    }
+    
+    .payment-info {
+        background-color: #e7f3ff;
+        border: 1px solid #b3d9ff;
+        border-radius: 6px;
+        padding: 12px;
+        font-size: 12px;
+        color: #004085;
+    }
+    
+    .payment-info p {
+        margin: 0;
+        line-height: 1.6;
+    }
+    
+    .empty-cart {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 20px;
+        text-align: center;
+    }
+    
+    .empty-cart i {
+        font-size: 48px;
+        color: #ccc;
+        margin-bottom: 15px;
+    }
+    
+    .empty-cart p {
+        color: #666;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .empty-cart small {
+        color: #999;
+        margin-top: 8px;
+        display: block;
+    }
+    
+    .pos-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding: 20px;
+        background: white;
+        border-top: 2px solid #e0e0e0;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+    
+    .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+        font-size: 14px;
+    }
+    
+    .btn-block {
+        display: block;
+        width: 100%;
+    }
+    
+    .btn-lg {
+        padding: 15px 20px;
+        font-size: 16px;
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+    
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .btn-success:hover {
+        background-color: #218838;
+    }
+    
+    .btn-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-danger:hover {
+        background-color: #c82333;
+    }
+    
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+    
+    .messages {
+        padding: 0 20px;
+        margin-bottom: 20px;
+    }
+    
+    .alert {
+        padding: 12px 15px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: inherit;
+    }
+    
+    @media (max-width: 1024px) {
+        .pos-main {
+            grid-template-columns: 1fr;
+        }
+        
+        .pos-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+// Allow Enter key to submit SKU form
+document.addEventListener('DOMContentLoaded', function() {
+    const skuInput = document.querySelector('input[name="sku"]');
+    if (skuInput) {
+        skuInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.form.submit();
+            }
+        });
+        skuInput.focus();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,453 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Inventory Management</h1>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="inventory-container">
+        <!-- Inventory Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stat-number">{{ products.count }}</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-number">
+                    {% with low_stock=products|dictsort:"quantity"|slice:":5" %}
+                        {{ products|dictsort:"quantity"|length }}
+                    {% endwith %}
+                </div>
+                <div class="stat-label">Low Stock Items</div>
+            </div>
+        </div>
+        
+        <!-- Inventory Table -->
+        <div class="inventory-section">
+            <h2>Product Inventory</h2>
+            {% if products %}
+            <div class="table-responsive">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>SKU</th>
+                            <th>Current Stock</th>
+                            <th>Status</th>
+                            <th>Update Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                            </td>
+                            <td>{{ product.sku }}</td>
+                            <td>
+                                <span class="quantity-badge {% if product.quantity > 10 %}qty-good{% elif product.quantity > 0 %}qty-low{% else %}qty-out{% endif %}">
+                                    {{ product.quantity }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if product.quantity > 10 %}
+                                    <span class="status-good"><i class="fas fa-check-circle"></i> Good Stock</span>
+                                {% elif product.quantity > 0 %}
+                                    <span class="status-warning"><i class="fas fa-exclamation-circle"></i> Low Stock</span>
+                                {% else %}
+                                    <span class="status-danger"><i class="fas fa-times-circle"></i> Out of Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" class="update-form" onsubmit="return validateQuantity(this)">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <div class="form-inline">
+                                        <input type="number" name="quantity" placeholder="Qty" min="0" required>
+                                        <select name="action" required>
+                                            <option value="set">Set To</option>
+                                            <option value="add">Add</option>
+                                        </select>
+                                        <button type="submit" class="btn-small btn-update">Update</button>
+                                    </div>
+                                </form>
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_edit_product' product.id %}" class="btn-small btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h2>No Products</h2>
+                <p>No products found in inventory.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Instructions -->
+        <div class="instructions-section">
+            <h2>How to Update Inventory</h2>
+            <div class="instruction-cards">
+                <div class="card">
+                    <h3><i class="fas fa-arrow-up"></i> Add Stock</h3>
+                    <p>Select "Add" action and enter the quantity to increase stock. For example, entering 5 with "Add" will increase stock by 5 units.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-equals"></i> Set Stock</h3>
+                    <p>Select "Set To" action and enter the exact quantity. For example, entering 20 with "Set To" will set the stock to exactly 20 units.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-info-circle"></i> Stock Status</h3>
+                    <p>
+                        <strong>Good Stock:</strong> More than 10 units<br>
+                        <strong>Low Stock:</strong> 1-10 units<br>
+                        <strong>Out of Stock:</strong> 0 units
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function validateQuantity(form) {
+    const quantity = parseInt(form.querySelector('input[name="quantity"]').value);
+    if (isNaN(quantity) || quantity < 0) {
+        alert('Please enter a valid quantity (0 or greater)');
+        return false;
+    }
+    return true;
+}
+</script>
+
+<style>
+    .admin-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .admin-header h1 {
+        margin: 0;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .stat-icon {
+        font-size: 32px;
+        color: #007bff;
+        margin-bottom: 10px;
+    }
+    
+    .stat-number {
+        font-size: 28px;
+        font-weight: bold;
+        color: #333;
+        margin: 10px 0;
+    }
+    
+    .stat-label {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .inventory-section {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .inventory-section h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .inventory-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .inventory-table th {
+        background-color: #f8f9fa;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    .inventory-table td {
+        padding: 15px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .inventory-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .quantity-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .qty-good {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .qty-low {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .qty-out {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .status-good {
+        color: #155724;
+        font-weight: 600;
+    }
+    
+    .status-warning {
+        color: #856404;
+        font-weight: 600;
+    }
+    
+    .status-danger {
+        color: #721c24;
+        font-weight: 600;
+    }
+    
+    .update-form {
+        display: inline-block;
+    }
+    
+    .form-inline {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    
+    .form-inline input,
+    .form-inline select {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+    
+    .form-inline input {
+        width: 70px;
+    }
+    
+    .form-inline select {
+        width: auto;
+    }
+    
+    .btn-small {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 4px;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s;
+    }
+    
+    .btn-update {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .btn-update:hover {
+        background-color: #218838;
+    }
+    
+    .btn-edit {
+        background-color: #007bff;
+        color: white;
+    }
+    
+    .btn-edit:hover {
+        background-color: #0056b3;
+    }
+    
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+    }
+    
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+    
+    .instructions-section {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .instructions-section h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+    
+    .instruction-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .card {
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        padding: 15px;
+        background-color: #f8f9fa;
+    }
+    
+    .card h3 {
+        margin-top: 0;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .card i {
+        color: #007bff;
+    }
+    
+    .card p {
+        margin: 10px 0 0 0;
+        color: #666;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+        color: #ccc;
+        display: block;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h2 {
+        color: #666;
+        margin: 20px 0;
+    }
+    
+    .empty-state p {
+        color: #999;
+    }
+    
+    .messages {
+        margin-bottom: 20px;
+    }
+    
+    .alert {
+        padding: 12px 15px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+    
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    @media (max-width: 768px) {
+        .form-inline {
+            flex-wrap: wrap;
+        }
+        
+        .form-inline input,
+        .form-inline select {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

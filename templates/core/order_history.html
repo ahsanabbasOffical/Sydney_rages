@@ -1,0 +1,440 @@
+<!-- templates/core/order_history.html -->
+{% extends 'base.html' %}
+
+{% block title %}Order History - Sydney Rages{% endblock %}
+
+{% block extra_css %}
+<style>
+    .orders-container {
+        min-height: 70vh;
+    }
+    
+    .orders-header {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .filters-bar {
+        background: var(--light-color);
+        border-radius: var(--border-radius-md);
+        padding: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .order-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    
+    .order-header {
+        background: var(--light-color);
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .order-number {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    .order-date {
+        color: var(--gray-color);
+        font-size: 0.875rem;
+    }
+    
+    .order-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .order-items {
+        padding: 1.5rem;
+    }
+    
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--light-color);
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .item-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: var(--border-radius-sm);
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .item-name {
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+    
+    .item-meta {
+        color: var(--gray-color);
+        font-size: 0.875rem;
+    }
+    
+    .item-price {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    .order-footer {
+        background: var(--light-color);
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .order-total {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    .empty-orders {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-orders-icon {
+        font-size: 4rem;
+        color: var(--light-color);
+        margin-bottom: 1.5rem;
+    }
+    
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 3rem;
+    }
+    
+    .status-filter {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .status-filter-btn {
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--light-color);
+        background: white;
+        border-radius: 20px;
+        color: var(--gray-color);
+        font-size: 0.875rem;
+        transition: all 0.3s;
+    }
+    
+    .status-filter-btn:hover,
+    .status-filter-btn.active {
+        border-color: var(--primary-color);
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    @media (max-width: 768px) {
+        .order-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .order-footer {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        
+        .order-actions {
+            width: 100%;
+        }
+        
+        .order-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 orders-container">
+    <!-- Header -->
+    <div class="orders-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 mb-2">Order History</h1>
+                <p class="text-muted mb-0">
+                    Track your orders and view past purchases
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="filters-bar">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="mb-3">Filter by Status:</h5>
+                <div class="status-filter">
+                    <button class="status-filter-btn active" data-status="all">
+                        All Orders
+                    </button>
+                    <button class="status-filter-btn" data-status="pending">
+                        Pending
+                    </button>
+                    <button class="status-filter-btn" data-status="processing">
+                        Processing
+                    </button>
+                    <button class="status-filter-btn" data-status="delivered">
+                        Delivered
+                    </button>
+                    <button class="status-filter-btn" data-status="cancelled">
+                        Cancelled
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="input-group">
+                    <input type="text" 
+                           class="form-control" 
+                           placeholder="Search orders...">
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Orders List -->
+    {% if orders %}
+    <div class="orders-list">
+        {% for order in orders %}
+        <div class="order-card" data-status="{{ order.status }}">
+            <!-- Order Header -->
+            <div class="order-header">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="order-number">Order #{{ order.order_number }}</span>
+                        <span class="order-status" 
+                              style="background: {% if order.status == 'pending' %}#FFF3E0{% elif order.status == 'confirmed' %}#E3F2FD{% elif order.status == 'processing' %}#E8F5E9{% elif order.status == 'delivered' %}#F3E5F5{% else %}#FFEBEE{% endif %}; 
+                                     color: {% if order.status == 'pending' %}#F57C00{% elif order.status == 'confirmed' %}#0288D1{% elif order.status == 'processing' %}#2E7D32{% elif order.status == 'delivered' %}#7B1FA2{% else %}#C62828{% endif %};">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="order-date">
+                        Placed on {{ order.created_at|date:"F d, Y" }}
+                        {% if order.payment_status %}
+                        <span class="text-success">
+                            <i class="fas fa-check-circle ms-2"></i> Paid
+                        </span>
+                        {% else %}
+                        <span class="text-warning">
+                            <i class="fas fa-clock ms-2"></i> Payment Pending
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="d-none d-md-block">
+                    <a href="{% url 'order_detail' order.order_number %}" 
+                       class="btn btn-outline-primary btn-sm">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="order-items">
+                {% for item in order.items.all|slice:":3" %}
+                <div class="order-item">
+                    <img src="{{ item.product.primary_image|default:'/static/images/default-product.jpg' }}" 
+                         alt="{{ item.product_name }}"
+                         class="item-image">
+                    
+                    <div class="item-details">
+                        <div class="item-name">{{ item.product_name }}</div>
+                        <div class="item-meta">
+                            SKU: {{ item.product_sku }} • 
+                            Qty: {{ item.quantity }} • 
+                            Size: {{ item.product.get_size_display|default:"N/A" }}
+                        </div>
+                    </div>
+                    
+                    <div class="item-price">${{ item.total }}</div>
+                </div>
+                {% endfor %}
+                
+                {% if order.items.count > 3 %}
+                <div class="text-center mt-3">
+                    <button class="btn btn-sm btn-outline-secondary view-more-items"
+                            data-order-id="{{ order.id }}">
+                        +{{ order.items.count|add:"-3" }} more items
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Order Footer -->
+            <div class="order-footer">
+                <div>
+                    <div class="order-total">Total: ${{ order.total }}</div>
+                    <div class="text-muted">
+                        {{ order.items.count }} items • 
+                        Payment: {{ order.get_payment_method_display }}
+                    </div>
+                </div>
+                
+                <div class="order-actions">
+                    <div class="d-flex gap-2">
+                        {% if order.status == 'pending' %}
+                        <form method="post" action="{% url 'order_detail' order.order_number %}" 
+                              style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" 
+                                    name="cancel_order" 
+                                    class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Are you sure you want to cancel this order?')">
+                                Cancel Order
+                            </button>
+                        </form>
+                        {% endif %}
+                        
+                        {% if order.status == 'delivered' %}
+                        <button class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-redo me-1"></i>
+                            Reorder
+                        </button>
+                        {% endif %}
+                        
+                        <a href="{% url 'order_detail' order.order_number %}" 
+                           class="btn btn-primary btn-sm">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if orders.has_other_pages %}
+    <div class="pagination-wrapper">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if orders.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ orders.previous_page_number }}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in orders.paginator.page_range %}
+                    {% if orders.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if orders.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ orders.next_page_number }}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-orders">
+        <div class="empty-orders-icon">
+            <i class="fas fa-shopping-bag"></i>
+        </div>
+        <h3 class="mb-3">No Orders Yet</h3>
+        <p class="text-muted mb-4">
+            You haven't placed any orders yet. Start shopping to see your order history here.
+        </p>
+        <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-shopping-bag me-2"></i>
+            Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter orders by status
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterButtons = document.querySelectorAll('.status-filter-btn');
+        const orderCards = document.querySelectorAll('.order-card');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const status = this.dataset.status;
+                
+                // Show/hide orders based on status
+                orderCards.forEach(card => {
+                    if (status === 'all' || card.dataset.status === status) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // View more items
+        document.querySelectorAll('.view-more-items').forEach(button => {
+            button.addEventListener('click', function() {
+                const orderId = this.dataset.orderId;
+                // Implement functionality to show all items
+                showToast('Info', 'This feature will show all items in the order.', 'info');
+            });
+        });
+    });
+</script>
+{% endblock %}

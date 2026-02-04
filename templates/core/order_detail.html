@@ -1,0 +1,542 @@
+<!-- templates/core/order_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.order_number }} - Sydney Rages{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-detail-container {
+        min-height: 70vh;
+    }
+    
+    .order-header-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .order-status-tracker {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 2rem 0;
+        position: relative;
+    }
+    
+    .order-status-tracker::before {
+        content: '';
+        position: absolute;
+        top: 15px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--light-color);
+        z-index: 1;
+    }
+    
+    .status-step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        flex: 1;
+    }
+    
+    .status-icon {
+        width: 32px;
+        height: 32px;
+        background: white;
+        border: 2px solid var(--light-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        color: var(--gray-color);
+    }
+    
+    .status-step.active .status-icon {
+        border-color: var(--primary-color);
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    .status-step.completed .status-icon {
+        border-color: var(--success-color);
+        background: var(--success-color);
+        color: white;
+    }
+    
+    .status-label {
+        font-size: 0.75rem;
+        color: var(--gray-color);
+    }
+    
+    .status-step.active .status-label {
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+    
+    .order-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .detail-card {
+        background: white;
+        border-radius: var(--border-radius-md);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .detail-card-title {
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        color: var(--gray-color);
+        margin-bottom: 1rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .items-table th {
+        text-align: left;
+        padding: 1rem;
+        background: var(--light-color);
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+    
+    .items-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--light-color);
+        vertical-align: top;
+    }
+    
+    .items-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .item-image-cell {
+        width: 80px;
+    }
+    
+    .item-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: var(--border-radius-sm);
+    }
+    
+    .total-row {
+        background: var(--light-color);
+        font-weight: 600;
+    }
+    
+    .order-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--light-color);
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -2.25rem;
+        top: 0;
+        width: 12px;
+        height: 12px;
+        background: var(--primary-color);
+        border-radius: 50%;
+    }
+    
+    .timeline-date {
+        font-size: 0.875rem;
+        color: var(--gray-color);
+    }
+    
+    .timeline-content {
+        background: white;
+        border-radius: var(--border-radius-md);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .print-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .order-status-tracker {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2rem;
+        }
+        
+        .order-status-tracker::before {
+            display: none;
+        }
+        
+        .status-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+            width: 100%;
+        }
+        
+        .items-table {
+            display: block;
+            overflow-x: auto;
+        }
+        
+        .order-actions {
+            flex-direction: column;
+        }
+        
+        .order-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 order-detail-container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'order_history' %}">Order History</a></li>
+            <li class="breadcrumb-item active">Order #{{ order.order_number }}</li>
+        </ol>
+    </nav>
+    
+    <!-- Order Header -->
+    <div class="order-header-card">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 mb-2">Order #{{ order.order_number }}</h1>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge {% if order.status == 'pending' %}bg-warning{% elif order.status == 'confirmed' %}bg-info{% elif order.status == 'processing' %}bg-primary{% elif order.status == 'delivered' %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                    <span class="text-muted">
+                        Placed on {{ order.created_at|date:"F d, Y" }}
+                    </span>
+                    {% if order.payment_status %}
+                    <span class="badge bg-success">
+                        <i class="fas fa-check me-1"></i> Paid
+                    </span>
+                    {% else %}
+                    <span class="badge bg-warning">
+                        <i class="fas fa-clock me-1"></i> Payment Pending
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <button class="btn btn-outline-primary print-btn" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i>
+                    Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Status Tracker -->
+    <div class="order-status-tracker">
+        {% with steps="pending confirmed processing delivered" %}
+        {% for step in steps.split %}
+        <div class="status-step 
+            {% if order.status == step %}active
+            {% elif step == 'delivered' and order.status == 'delivered' %}completed
+            {% elif step == 'processing' and order.status == 'delivered' %}completed
+            {% elif step == 'confirmed' and order.status in 'processing delivered' %}completed
+            {% elif step == 'pending' and order.status != 'pending' %}completed
+            {% endif %}">
+            <div class="status-icon">
+                {% if step == 'pending' %}
+                <i class="fas fa-clock"></i>
+                {% elif step == 'confirmed' %}
+                <i class="fas fa-check"></i>
+                {% elif step == 'processing' %}
+                <i class="fas fa-cog"></i>
+                {% elif step == 'delivered' %}
+                <i class="fas fa-truck"></i>
+                {% endif %}
+            </div>
+            <div class="status-label">
+                {{ step|title }}
+            </div>
+        </div>
+        {% endfor %}
+        {% endwith %}
+    </div>
+    
+    <!-- Order Details Grid -->
+    <div class="order-details-grid">
+        <!-- Shipping Information -->
+        <div class="detail-card">
+            <h5 class="detail-card-title">Shipping Information</h5>
+            <div>
+                <p class="mb-2"><strong>{{ order.customer_name }}</strong></p>
+                <p class="mb-2">{{ order.customer_address }}</p>
+                <p class="mb-2">{{ order.customer_phone }}</p>
+                <p class="mb-0">{{ order.customer_email }}</p>
+            </div>
+        </div>
+        
+        <!-- Payment Information -->
+        <div class="detail-card">
+            <h5 class="detail-card-title">Payment Information</h5>
+            <div>
+                <p class="mb-2">
+                    <strong>Method:</strong> {{ order.get_payment_method_display }}
+                </p>
+                <p class="mb-2">
+                    <strong>Status:</strong>
+                    {% if order.payment_status %}
+                    <span class="text-success">Paid</span>
+                    {% else %}
+                    <span class="text-warning">Pending</span>
+                    {% endif %}
+                </p>
+                <p class="mb-0">
+                    <strong>Payment Due:</strong>
+                    {% if order.payment_status %}
+                    Paid on {{ order.updated_at|date:"F d, Y" }}
+                    {% else %}
+                    Upon {{ order.get_payment_method_display|lower }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="detail-card">
+            <h5 class="detail-card-title">Order Summary</h5>
+            <div>
+                <p class="mb-2">
+                    <strong>Order Number:</strong> {{ order.order_number }}
+                </p>
+                <p class="mb-2">
+                    <strong>Order Date:</strong> {{ order.created_at|date:"F d, Y" }}
+                </p>
+                <p class="mb-0">
+                    <strong>Items:</strong> {{ order.items.count }} items
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Items -->
+    <div class="detail-card">
+        <h5 class="detail-card-title mb-4">Order Items</h5>
+        
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td class="item-image-cell">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ item.product.primary_image|default:'/static/images/default-product.jpg' }}" 
+                                 alt="{{ item.product_name }}"
+                                 class="item-image">
+                            <div>
+                                <div class="fw-medium">{{ item.product_name }}</div>
+                                <small class="text-muted">SKU: {{ item.product_sku }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${{ item.price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="3" class="text-end">Subtotal:</td>
+                    <td>${{ order.subtotal }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="3" class="text-end">Shipping:</td>
+                    <td>${{ order.shipping_fee }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="3" class="text-end">Tax:</td>
+                    <td>${{ order.tax }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="3" class="text-end fw-bold">Total:</td>
+                    <td class="fw-bold">${{ order.total }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    
+    <!-- Order Notes -->
+    {% if order.notes %}
+    <div class="detail-card">
+        <h5 class="detail-card-title">Order Notes</h5>
+        <p>{{ order.notes }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Order Timeline -->
+    <div class="detail-card">
+        <h5 class="detail-card-title">Order Timeline</h5>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-date">{{ order.created_at|date:"F d, Y" }}</div>
+                <div class="timeline-content">
+                    <strong>Order Placed</strong>
+                    <p class="mb-0">Your order has been received and is being processed.</p>
+                </div>
+            </div>
+            
+            {% if order.status != 'pending' %}
+            <div class="timeline-item">
+                <div class="timeline-date">{{ order.updated_at|date:"F d, Y" }}</div>
+                <div class="timeline-content">
+                    <strong>Order {{ order.get_status_display }}</strong>
+                    <p class="mb-0">
+                        {% if order.status == 'confirmed' %}
+                        Your order has been confirmed and is being prepared for shipping.
+                        {% elif order.status == 'processing' %}
+                        Your order is being processed and will be shipped soon.
+                        {% elif order.status == 'delivered' %}
+                        Your order has been delivered successfully.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if order.status == 'delivered' and order.updated_at %}
+            <div class="timeline-item">
+                <div class="timeline-date">{{ order.updated_at|date:"F d, Y" }}</div>
+                <div class="timeline-content">
+                    <strong>Order Completed</strong>
+                    <p class="mb-0">Delivery confirmed. Thank you for your purchase!</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Order Actions -->
+    <div class="order-actions">
+        {% if order.can_cancel %}
+        <form method="post" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" 
+                    name="cancel_order" 
+                    class="btn btn-outline-danger"
+                    onclick="return confirm('Are you sure you want to cancel this order?')">
+                <i class="fas fa-times me-2"></i>
+                Cancel Order
+            </button>
+        </form>
+        {% endif %}
+        
+        {% if order.status == 'delivered' %}
+        <button class="btn btn-outline-success">
+            <i class="fas fa-redo me-2"></i>
+            Reorder All Items
+        </button>
+        {% endif %}
+        
+        <a href="{% url 'order_history' %}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>
+            Back to Orders
+        </a>
+        
+        {% if not order.payment_status and order.payment_method != 'cash' %}
+        <button class="btn btn-primary">
+            <i class="fas fa-credit-card me-2"></i>
+            Complete Payment
+        </button>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Print receipt functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add print styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @media print {
+                .navbar, .footer, .breadcrumb, .order-actions,
+                .order-status-tracker, .print-btn {
+                    display: none !important;
+                }
+                
+                .container {
+                    max-width: 100% !important;
+                    padding: 0 !important;
+                }
+                
+                .order-header-card, .detail-card {
+                    box-shadow: none !important;
+                    border: 1px solid #ddd !important;
+                    margin-bottom: 1rem !important;
+                }
+                
+                body {
+                    font-size: 12px !important;
+                    color: #000 !important;
+                }
+                
+                h1, h2, h3, h4, h5, h6 {
+                    color: #000 !important;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>
+{% endblock %}

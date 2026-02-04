@@ -1,0 +1,557 @@
+<!-- templates/core/register.html -->
+{% extends 'base.html' %}
+
+{% block title %}Create Account - Sydney Rages{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-container {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .register-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 500px;
+    }
+    
+    .register-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .register-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .progress-bar {
+        height: 4px;
+        background: var(--light-color);
+        border-radius: 2px;
+        margin: 2rem 0;
+        position: relative;
+    }
+    
+    .progress-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background: var(--primary-color);
+        border-radius: 2px;
+        transition: width 0.3s;
+    }
+    
+    .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-top: -1.5rem;
+    }
+    
+    .step {
+        width: 30px;
+        height: 30px;
+        border: 2px solid var(--light-color);
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: var(--gray-color);
+        position: relative;
+    }
+    
+    .step.active {
+        border-color: var(--primary-color);
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    .step.completed {
+        border-color: var(--primary-color);
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    .step-label {
+        position: absolute;
+        top: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 0.75rem;
+        color: var(--gray-color);
+    }
+    
+    .step-content {
+        display: none;
+    }
+    
+    .step-content.active {
+        display: block;
+    }
+    
+    .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 2rem;
+    }
+    
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+    
+    .strength-bar {
+        height: 4px;
+        background: var(--light-color);
+        border-radius: 2px;
+        margin-top: 0.25rem;
+        overflow: hidden;
+    }
+    
+    .strength-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        transition: width 0.3s, background-color 0.3s;
+    }
+    
+    .strength-text {
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+    
+    .strength-weak .strength-fill {
+        background: var(--danger-color);
+        width: 25%;
+    }
+    
+    .strength-fair .strength-fill {
+        background: var(--warning-color);
+        width: 50%;
+    }
+    
+    .strength-good .strength-fill {
+        background: #4CAF50;
+        width: 75%;
+    }
+    
+    .strength-strong .strength-fill {
+        background: var(--success-color);
+        width: 100%;
+    }
+    
+    @media (max-width: 576px) {
+        .register-card {
+            padding: 1.5rem;
+        }
+        
+        .step-label {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container py-5">
+    <div class="register-card">
+        <div class="register-header">
+            <div class="register-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2>Create Account</h2>
+            <p class="text-muted">Join our sustainable fashion community</p>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 33%"></div>
+        </div>
+        
+        <div class="step-indicator">
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
+        </div>
+        
+        <!-- Multi-step Form -->
+        <form method="post" id="registerForm" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <!-- Step 1: Basic Information -->
+            <div class="step-content active" id="step1">
+                <h4 class="mb-4">Basic Information</h4>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="first_name" class="form-label">First Name *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="first_name" 
+                               name="first_name"
+                               value="{{ form.first_name.value|default:'' }}"
+                               required>
+                        <div class="invalid-feedback">Please enter your first name</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="last_name" class="form-label">Last Name *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="last_name" 
+                               name="last_name"
+                               value="{{ form.last_name.value|default:'' }}"
+                               required>
+                        <div class="invalid-feedback">Please enter your last name</div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address *</label>
+                    <input type="email" 
+                           class="form-control" 
+                           id="email" 
+                           name="email"
+                           value="{{ form.email.value|default:'' }}"
+                           required>
+                    <div class="invalid-feedback">Please enter a valid email address</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username *</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="username" 
+                           name="username"
+                           value="{{ form.username.value|default:'' }}"
+                           required>
+                    <div class="invalid-feedback">Please choose a username</div>
+                </div>
+                
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-outline-secondary" disabled>
+                        Previous
+                    </button>
+                    <button type="button" class="btn btn-primary next-step" data-next="2">
+                        Next
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Account Security -->
+            <div class="step-content" id="step2">
+                <h4 class="mb-4">Account Security</h4>
+                
+                <div class="mb-3">
+                    <label for="password1" class="form-label">Password *</label>
+                    <div class="input-group">
+                        <input type="password" 
+                               class="form-control" 
+                               id="password1" 
+                               name="password1"
+                               required>
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword1">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar">
+                            <div class="strength-fill"></div>
+                        </div>
+                        <div class="strength-text"></div>
+                    </div>
+                    <div class="invalid-feedback">Please enter a password</div>
+                    <small class="text-muted">
+                        Password must be at least 8 characters with uppercase, lowercase, and numbers.
+                    </small>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="password2" class="form-label">Confirm Password *</label>
+                    <div class="input-group">
+                        <input type="password" 
+                               class="form-control" 
+                               id="password2" 
+                               name="password2"
+                               required>
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword2">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback">Passwords do not match</div>
+                </div>
+                
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-outline-secondary prev-step" data-prev="1">
+                        Previous
+                    </button>
+                    <button type="button" class="btn btn-primary next-step" data-next="3">
+                        Next
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Contact Details -->
+            <div class="step-content" id="step3">
+                <h4 class="mb-4">Contact Details</h4>
+                
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" 
+                           class="form-control" 
+                           id="phone" 
+                           name="phone"
+                           value="{{ form.phone.value|default:'' }}">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="address" class="form-label">Address</label>
+                    <textarea class="form-control" 
+                              id="address" 
+                              name="address"
+                              rows="3">{{ form.address.value|default:'' }}</textarea>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input type="checkbox" 
+                           class="form-check-input" 
+                           id="newsletter" 
+                           name="newsletter"
+                           checked>
+                    <label class="form-check-label" for="newsletter">
+                        Subscribe to our newsletter for exclusive deals and updates
+                    </label>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input type="checkbox" 
+                           class="form-check-input" 
+                           id="terms" 
+                           name="terms"
+                           required>
+                    <label class="form-check-label" for="terms">
+                        I agree to the <a href="#terms" target="_blank">Terms and Conditions</a> and 
+                        <a href="#privacy" target="_blank">Privacy Policy</a> *
+                    </label>
+                    <div class="invalid-feedback">You must agree to the terms and conditions</div>
+                </div>
+                
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-outline-secondary prev-step" data-prev="2">
+                        Previous
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>
+                        Create Account
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <!-- Login Link -->
+        <div class="text-center mt-4">
+            <p class="text-muted">
+                Already have an account? 
+                <a href="{% url 'login' %}" class="text-primary">Sign in here</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Multi-step form functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        let currentStep = 1;
+        const totalSteps = 3;
+        
+        // Update progress bar
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            
+            // Update step indicators
+            document.querySelectorAll('.step').forEach((step, index) => {
+                const stepNumber = parseInt(step.dataset.step);
+                step.classList.remove('active', 'completed');
+                
+                if (stepNumber < currentStep) {
+                    step.classList.add('completed');
+                } else if (stepNumber === currentStep) {
+                    step.classList.add('active');
+                }
+            });
+        }
+        
+        // Show step
+        function showStep(stepNumber) {
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            const stepContent = document.getElementById(`step${stepNumber}`);
+            if (stepContent) {
+                stepContent.classList.add('active');
+                currentStep = stepNumber;
+                updateProgress();
+            }
+        }
+        
+        // Next step button
+        document.querySelectorAll('.next-step').forEach(button => {
+            button.addEventListener('click', function() {
+                const nextStep = parseInt(this.dataset.next);
+                
+                // Validate current step before proceeding
+                if (validateStep(currentStep)) {
+                    showStep(nextStep);
+                }
+            });
+        });
+        
+        // Previous step button
+        document.querySelectorAll('.prev-step').forEach(button => {
+            button.addEventListener('click', function() {
+                const prevStep = parseInt(this.dataset.prev);
+                showStep(prevStep);
+            });
+        });
+        
+        // Step validation
+        function validateStep(step) {
+            const stepElement = document.getElementById(`step${step}`);
+            const inputs = stepElement.querySelectorAll('[required]');
+            let isValid = true;
+            
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+                
+                // Special validation for passwords
+                if (input.id === 'password2' && input.value) {
+                    const password1 = document.getElementById('password1').value;
+                    if (password1 !== input.value) {
+                        input.classList.add('is-invalid');
+                        isValid = false;
+                    }
+                }
+            });
+            
+            return isValid;
+        }
+        
+        // Password strength indicator
+        const passwordInput = document.getElementById('password1');
+        const strengthBar = document.querySelector('.strength-bar');
+        const strengthFill = document.querySelector('.strength-fill');
+        const strengthText = document.querySelector('.strength-text');
+        
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+                let text = '';
+                
+                // Length check
+                if (password.length >= 8) strength += 25;
+                
+                // Contains lowercase
+                if (/[a-z]/.test(password)) strength += 25;
+                
+                // Contains uppercase
+                if (/[A-Z]/.test(password)) strength += 25;
+                
+                // Contains numbers
+                if (/[0-9]/.test(password)) strength += 25;
+                
+                // Update UI
+                strengthFill.style.width = `${strength}%`;
+                
+                if (strength <= 25) {
+                    strengthBar.parentElement.className = 'password-strength strength-weak';
+                    strengthText.textContent = 'Weak';
+                    strengthText.style.color = 'var(--danger-color)';
+                } else if (strength <= 50) {
+                    strengthBar.parentElement.className = 'password-strength strength-fair';
+                    strengthText.textContent = 'Fair';
+                    strengthText.style.color = 'var(--warning-color)';
+                } else if (strength <= 75) {
+                    strengthBar.parentElement.className = 'password-strength strength-good';
+                    strengthText.textContent = 'Good';
+                    strengthText.style.color = '#4CAF50';
+                } else {
+                    strengthBar.parentElement.className = 'password-strength strength-strong';
+                    strengthText.textContent = 'Strong';
+                    strengthText.style.color = 'var(--success-color)';
+                }
+            });
+        }
+        
+        // Toggle password visibility
+        function setupPasswordToggle(inputId, toggleId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleButton = document.getElementById(toggleId);
+            
+            if (passwordInput && toggleButton) {
+                toggleButton.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        passwordInput.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            }
+        }
+        
+        setupPasswordToggle('password1', 'togglePassword1');
+        setupPasswordToggle('password2', 'togglePassword2');
+        
+        // Form submission
+        const form = document.getElementById('registerForm');
+        form.addEventListener('submit', function(event) {
+            // Validate all steps before submission
+            for (let i = 1; i <= totalSteps; i++) {
+                if (!validateStep(i)) {
+                    event.preventDefault();
+                    showStep(i);
+                    return;
+                }
+            }
+            
+            // Additional validation
+            const password1 = document.getElementById('password1').value;
+            const password2 = document.getElementById('password2').value;
+            
+            if (password1 !== password2) {
+                event.preventDefault();
+                document.getElementById('password2').classList.add('is-invalid');
+                showStep(2);
+            }
+        });
+        
+        // Initialize progress
+        updateProgress();
+    });
+</script>
+{% endblock %}

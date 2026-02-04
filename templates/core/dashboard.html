@@ -1,0 +1,441 @@
+<!-- templates/core/dashboard.html - FIXED -->
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Sydney Rages{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        min-height: 70vh;
+    }
+    
+    .dashboard-header {
+        background: var(--gradient-primary);
+        color: white;
+        border-radius: var(--border-radius-lg);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .welcome-text {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: var(--border-radius-md);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        text-align: center;
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--light-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: var(--primary-color);
+        font-size: 1.5rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: var(--gray-color);
+        font-size: 0.875rem;
+    }
+    
+    .dashboard-section {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--light-color);
+    }
+    
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid var(--light-color);
+        transition: background 0.3s;
+    }
+    
+    .order-item:hover {
+        background: var(--light-color);
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .order-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .status-pending {
+        background: #FFF3E0;
+        color: #F57C00;
+    }
+    
+    .status-confirmed {
+        background: #E3F2FD;
+        color: #0288D1;
+    }
+    
+    .status-processing {
+        background: #E8F5E9;
+        color: #2E7D32;
+    }
+    
+    .status-delivered {
+        background: #F3E5F5;
+        color: #7B1FA2;
+    }
+    
+    .status-cancelled {
+        background: #FFEBEE;
+        color: #C62828;
+    }
+    
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: white;
+        border: 2px solid var(--light-color);
+        border-radius: var(--border-radius-md);
+        text-decoration: none;
+        color: var(--dark-color);
+        transition: all 0.3s;
+    }
+    
+    .action-btn:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+        color: var(--primary-color);
+    }
+    
+    .action-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary-color);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--gray-color);
+    }
+    
+    .empty-state-icon {
+        font-size: 4rem;
+        color: var(--light-color);
+        margin-bottom: 1rem;
+    }
+    
+    .profile-summary {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .profile-summary {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .quick-actions {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="profile-summary">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <h1 class="h2 mb-2">Welcome back, {{ customer.full_name|default:user.username }}!</h1>
+                <p class="welcome-text mb-0">
+                    Member since {{ customer.created_at|date:"F Y" }}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="stat-number">
+                {{ customer.user.order_set.count }}
+            </div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-number">
+                {{ pending_orders }}
+            </div>
+            <div class="stat-label">Pending Orders</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-number">
+                {{ delivered_orders }}
+            </div>
+            <div class="stat-label">Completed Orders</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="stat-number">0</div>
+            <div class="stat-label">Wishlist Items</div>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2 class="h4 mb-0">Recent Orders</h2>
+            <a href="{% url 'order_history' %}" class="btn btn-outline-primary btn-sm">
+                View All
+            </a>
+        </div>
+        
+        {% if orders %}
+        <div class="order-list">
+            {% for order in orders %}
+            <div class="order-item">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <strong>#{{ order.order_number }}</strong>
+                        <span class="order-status status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    <small class="text-muted">
+                        {{ order.created_at|date:"F d, Y" }} • 
+                        {{ order.items.count }} items • 
+                        PKR {{ order.total }}
+                    </small>
+                </div>
+                <div>
+                    <a href="{% url 'order_detail' order.order_number %}" 
+                       class="btn btn-outline-primary btn-sm">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <h4 class="mb-3">No Orders Yet</h4>
+            <p class="text-muted mb-4">You haven't placed any orders yet.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary">
+                Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="dashboard-section">
+        <h2 class="h4 mb-4">Quick Actions</h2>
+        <div class="quick-actions">
+            <a href="{% url 'profile' %}" class="action-btn">
+                <i class="fas fa-user-cog action-icon"></i>
+                <span>Edit Profile</span>
+            </a>
+            
+            <a href="{% url 'order_history' %}" class="action-btn">
+                <i class="fas fa-history action-icon"></i>
+                <span>Order History</span>
+            </a>
+            
+            <a href="{% url 'product_list' %}" class="action-btn">
+                <i class="fas fa-shopping-bag action-icon"></i>
+                <span>Continue Shopping</span>
+            </a>
+            
+            <a href="#" class="action-btn">
+                <i class="fas fa-heart action-icon"></i>
+                <span>Wishlist</span>
+            </a>
+            
+            <a href="#addresses" class="action-btn">
+                <i class="fas fa-address-book action-icon"></i>
+                <span>Address Book</span>
+            </a>
+            
+            <a href="#settings" class="action-btn">
+                <i class="fas fa-cog action-icon"></i>
+                <span>Settings</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Account Information -->
+    <div class="dashboard-section">
+        <h2 class="h4 mb-4">Account Information</h2>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-user me-2 text-primary"></i>
+                            Personal Details
+                        </h5>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <strong>Name:</strong> {{ customer.full_name|default:"Not set" }}
+                            </li>
+                            <li class="mb-2">
+                                <strong>Email:</strong> {{ customer.email }}
+                            </li>
+                            <li class="mb-2">
+                                <strong>Phone:</strong> {{ customer.phone|default:"Not set" }}
+                            </li>
+                            <li>
+                                <strong>Member Since:</strong> {{ customer.created_at|date:"F d, Y" }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                            Default Address
+                        </h5>
+                        {% if customer.address %}
+                        <p class="mb-0">{{ customer.address }}</p>
+                        <p class="mb-0">{{ customer.city }} {{ customer.state }} {{ customer.zip_code }}</p>
+                        {% else %}
+                        <p class="text-muted mb-0">No address saved</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Update order status colors
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.order-status').forEach(status => {
+            const statusClass = status.className.split(' ').find(cls => cls.startsWith('status-'));
+            if (statusClass) {
+                const statusName = statusClass.replace('status-', '');
+                
+                switch(statusName) {
+                    case 'pending':
+                        status.style.background = '#FFF3E0';
+                        status.style.color = '#F57C00';
+                        break;
+                    case 'confirmed':
+                        status.style.background = '#E3F2FD';
+                        status.style.color = '#0288D1';
+                        break;
+                    case 'processing':
+                        status.style.background = '#E8F5E9';
+                        status.style.color = '#2E7D32';
+                        break;
+                    case 'delivered':
+                        status.style.background = '#F3E5F5';
+                        status.style.color = '#7B1FA2';
+                        break;
+                    case 'cancelled':
+                        status.style.background = '#FFEBEE';
+                        status.style.color = '#C62828';
+                        break;
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

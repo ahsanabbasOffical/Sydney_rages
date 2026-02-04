@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Logged out - Sydney Rages{% endblock %}
+
+{% block content %}
+<div class="container" style="min-height:60vh; display:flex; align-items:center; justify-content:center;">
+    <div class="card p-4" style="max-width:600px; width:100%; text-align:center;">
+        <h2 class="mb-3">You are logged out</h2>
+        <p class="mb-3">You have been successfully signed out of your account.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="{% url 'home' %}" class="btn btn-outline-primary">Return Home</a>
+            <a href="{% url 'login' %}" class="btn btn-primary">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

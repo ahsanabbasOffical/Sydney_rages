@@ -1,0 +1,452 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="about-container">
+    <!-- Hero Section -->
+    <section class="about-hero">
+        <div class="hero-content">
+            <h1>About Sydney Rages</h1>
+            <p class="lead">Discover the story behind your favorite vintage fashion destination</p>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <div class="about-content">
+        <!-- Our Story -->
+        <section class="about-section">
+            <div class="section-header">
+                <h2>Our Story</h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="section-body">
+                <p>
+                    Sydney Rages is more than just a clothing store – it's a celebration of authentic style, sustainability, and cultural expression. Founded with a passion for vintage fashion and contemporary design, we bring you a curated collection of pieces that tell their own stories.
+                </p>
+                <p>
+                    From rare vintage finds to carefully selected new pieces, every item in our collection is chosen with intention. We believe that great fashion is about individuality, quality, and making choices that matter – both for you and for the planet.
+                </p>
+            </div>
+        </section>
+        
+        <!-- Our Mission -->
+        <section class="about-section">
+            <div class="section-header">
+                <h2>Our Mission</h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="section-body">
+                <p>
+                    At Sydney Rages, our mission is to:
+                </p>
+                <ul class="mission-list">
+                    <li><strong>Promote Sustainable Fashion</strong> - By celebrating vintage and quality pieces that reduce fashion waste</li>
+                    <li><strong>Empower Self-Expression</strong> - Offering unique pieces that help you express your individual style</li>
+                    <li><strong>Support Conscious Consumption</strong> - Encouraging mindful shopping habits and quality over quantity</li>
+                    <li><strong>Build Community</strong> - Creating a space where fashion enthusiasts can connect and share their passion</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Why Choose Us -->
+        <section class="about-section">
+            <div class="section-header">
+                <h2>Why Choose Sydney Rages?</h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>Carefully Curated</h3>
+                    <p>Every piece is hand-selected and quality-checked to ensure you're getting authentic, high-quality items.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3>Sustainable</h3>
+                    <p>Supporting sustainable fashion by giving vintage pieces a second life and reducing fashion waste.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Community Focused</h3>
+                    <p>We're passionate about building a community of fashion enthusiasts who share our values.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Fast Shipping</h3>
+                    <p>Quick and reliable shipping to get your items to you as soon as possible.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-undo"></i>
+                    </div>
+                    <h3>Easy Returns</h3>
+                    <p>Not satisfied? Our hassle-free return policy makes it easy to exchange or return items.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>Customer Support</h3>
+                    <p>Our dedicated team is always ready to help with any questions or concerns.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Stats Section -->
+        <section class="about-section stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">5K+</div>
+                    <div class="stat-label">Happy Customers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Unique Pieces</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Authentic</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Customer Support</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Values -->
+        <section class="about-section">
+            <div class="section-header">
+                <h2>Our Values</h2>
+                <div class="section-divider"></div>
+            </div>
+            <div class="values-grid">
+                <div class="value-item">
+                    <h3>Authenticity</h3>
+                    <p>We believe in being genuine and transparent in everything we do. Every item is authentic, and every interaction is honest.</p>
+                </div>
+                <div class="value-item">
+                    <h3>Sustainability</h3>
+                    <p>Fashion should be kind to the planet. We're committed to reducing waste and promoting sustainable consumption.</p>
+                </div>
+                <div class="value-item">
+                    <h3>Quality</h3>
+                    <p>We stand by the quality of our products and our service. Excellence is not just a goal – it's our standard.</p>
+                </div>
+                <div class="value-item">
+                    <h3>Inclusivity</h3>
+                    <p>Fashion is for everyone. We celebrate diversity and welcome people of all styles, sizes, and backgrounds.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Call to Action -->
+        <section class="about-section cta-section">
+            <h2>Join the Sydney Rages Community</h2>
+            <p>Ready to discover your next favorite piece? Start exploring our collection today.</p>
+            <div class="cta-buttons">
+                <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-bag"></i> Shop Now
+                </a>
+                <a href="{% url 'contact' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-envelope"></i> Get in Touch
+                </a>
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+    .about-container {
+        width: 100%;
+    }
+    
+    .about-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 100px 20px;
+        text-align: center;
+    }
+    
+    .hero-content h1 {
+        font-size: 48px;
+        margin: 0 0 20px 0;
+        font-weight: bold;
+    }
+    
+    .hero-content .lead {
+        font-size: 20px;
+        margin: 0;
+        opacity: 0.95;
+    }
+    
+    .about-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 60px 20px;
+    }
+    
+    .about-section {
+        margin-bottom: 60px;
+    }
+    
+    .section-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .section-header h2 {
+        font-size: 36px;
+        margin: 0 0 20px 0;
+        color: #333;
+    }
+    
+    .section-divider {
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        margin: 0 auto;
+        border-radius: 2px;
+    }
+    
+    .section-body {
+        max-width: 800px;
+        margin: 0 auto;
+        font-size: 16px;
+        line-height: 1.8;
+        color: #666;
+    }
+    
+    .section-body p {
+        margin-bottom: 15px;
+    }
+    
+    .mission-list {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+    
+    .mission-list li {
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+    
+    .mission-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+    }
+    
+    .feature-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 30px 20px;
+        text-align: center;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+    
+    .feature-icon {
+        font-size: 40px;
+        color: #667eea;
+        margin-bottom: 15px;
+    }
+    
+    .feature-card h3 {
+        font-size: 18px;
+        margin: 15px 0;
+        color: #333;
+    }
+    
+    .feature-card p {
+        color: #666;
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.6;
+    }
+    
+    .stats-section {
+        background: #f8f9fa;
+        padding: 60px 20px;
+        border-radius: 8px;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .stat-number {
+        font-size: 48px;
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 10px;
+    }
+    
+    .stat-label {
+        font-size: 16px;
+        color: #666;
+    }
+    
+    .values-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+    }
+    
+    .value-item {
+        background: white;
+        border-left: 4px solid #667eea;
+        padding: 25px;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .value-item h3 {
+        margin: 0 0 15px 0;
+        color: #333;
+        font-size: 18px;
+    }
+    
+    .value-item p {
+        margin: 0;
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    .cta-section {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 30px;
+        border-radius: 8px;
+    }
+    
+    .cta-section h2 {
+        color: white;
+        font-size: 36px;
+        margin: 0 0 20px 0;
+    }
+    
+    .cta-section p {
+        font-size: 18px;
+        margin: 0 0 30px 0;
+        opacity: 0.95;
+    }
+    
+    .cta-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn {
+        display: inline-block;
+        padding: 12px 30px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+        font-size: 16px;
+    }
+    
+    .btn-lg {
+        padding: 15px 40px;
+        font-size: 18px;
+    }
+    
+    .btn-primary {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #218838;
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+        background-color: rgba(255,255,255,0.2);
+        color: white;
+        border: 2px solid white;
+    }
+    
+    .btn-secondary:hover {
+        background-color: rgba(255,255,255,0.3);
+        transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+        .about-hero {
+            padding: 60px 20px;
+        }
+        
+        .hero-content h1 {
+            font-size: 36px;
+        }
+        
+        .hero-content .lead {
+            font-size: 16px;
+        }
+        
+        .section-header h2 {
+            font-size: 28px;
+        }
+        
+        .about-content {
+            padding: 40px 20px;
+        }
+        
+        .about-section {
+            margin-bottom: 40px;
+        }
+        
+        .features-grid,
+        .values-grid,
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .cta-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-lg {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
